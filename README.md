@@ -89,6 +89,47 @@ mvn clean compile exec:java -Dexec.mainClass=com.hospital.test.RegistrationSyste
 - 病人登录成功 → **`/hospital-registration/patient/dashboard`**；医生 → **`/hospital-registration/doctor/dashboard`**（本科室挂号记录 + 筛选）。
 - 挂号费规则见 **`RegistrationFeeCalculator`**：上午档 **08:00–12:00** = 医生基础 `reg_fee`；下午档 **14:00–17:30** = 基础费 × 0.8（库中 `period` 存具体时间档；旧数据 `AM`/`PM` 仍兼容）。
 
+## 实验六附加功能配置
+
+### 1. 数据库升级
+在已有数据库上执行：
+
+```sql
+source sql/upgrade_lab6_addons.sql;
+```
+
+该脚本会为 `doctor` 增加 `email` 字段，并创建 `payment_order` 支付订单表。医生邮箱请按真实实验邮箱修改。
+
+### 2. 邮件通知环境变量
+病人支付成功并生成挂号记录后，系统会向该科室下配置了邮箱的医生发送通知。真实发送需要配置：
+
+```bash
+MAIL_SMTP_HOST=smtp.example.com
+MAIL_SMTP_PORT=587
+MAIL_USERNAME=your_account@example.com
+MAIL_PASSWORD=your_smtp_auth_code
+MAIL_FROM=your_account@example.com
+```
+
+如果未配置 SMTP，挂号仍会成功，系统只在控制台输出跳过邮件的提示。
+
+### 3. 支付宝开放平台沙箱配置
+请本人登录 [支付宝开放平台](https://open.alipay.com/) 注册开发者身份，并在沙箱环境中获取应用信息。需要配置：
+
+```bash
+ALIPAY_APP_ID=你的沙箱appid
+ALIPAY_PRIVATE_KEY=应用私钥
+ALIPAY_PUBLIC_KEY=支付宝公钥
+ALIPAY_GATEWAY_URL=https://openapi-sandbox.dl.alipaydev.com/gateway.do
+ALIPAY_RETURN_URL=http://localhost:8080/hospital-registration/pay/alipay/return
+ALIPAY_NOTIFY_URL=http://可公网访问的地址/hospital-registration/pay/alipay/notify
+```
+
+本地浏览器跳转可使用 `RETURN_URL`；支付宝异步通知 `NOTIFY_URL` 必须能被支付宝服务器访问，本地调试可使用内网穿透工具。
+
+### 4. 医生导出 Excel
+医生工作台筛选后点击“导出 Excel”，会按当前筛选条件下载 `registration-report-yyyyMMddHHmmss.xlsx`。
+
 ## 实验点覆盖
 - DAO 分层、JDBC CRUD
 - 挂号业务与多维度查询（控制台）
