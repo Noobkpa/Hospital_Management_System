@@ -237,6 +237,7 @@
             </div>
             <div class="search-actions">
                 <button type="submit" class="btn-search">查询 / 筛选</button>
+                <button type="submit" class="btn-reset" formaction="${pageContext.request.contextPath}/doctor/export" formmethod="post">导出 Excel</button>
                 <a class="btn-reset" href="${pageContext.request.contextPath}/doctor/dashboard">重置</a>
             </div>
         </form>

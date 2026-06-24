@@ -204,7 +204,7 @@
 
 <div class="wrap">
     <c:if test="${param.ok == '1'}">
-        <div class="flash flash-ok">挂号提交成功，已按时段规则计算费用并写入数据库。</div>
+        <div class="flash flash-ok">支付成功，挂号记录已生成，并已尝试向科室医生发送邮件通知。</div>
     </c:if>
     <c:choose>
         <c:when test="${param.err == 'save'}">
@@ -224,6 +224,9 @@
         </c:when>
         <c:when test="${param.err == 'doctor'}">
             <div class="flash flash-err">医生与所选科室不匹配，请重新选择。</div>
+        </c:when>
+        <c:when test="${param.err == 'pay'}">
+            <div class="flash flash-err">支付订单无效或已失效，请重新提交挂号。</div>
         </c:when>
         <c:when test="${not empty param.err}">
             <div class="flash flash-err">提交失败，请检查表单或筛选条件。</div>

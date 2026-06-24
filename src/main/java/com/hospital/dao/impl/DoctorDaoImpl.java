@@ -15,7 +15,7 @@ import java.util.List;
 public class DoctorDaoImpl implements DoctorDao {
 
     private static final String BASE_SELECT =
-            "SELECT id, doctor_name, username, password_hash, gender, title, dept_id, specialty, reg_fee, create_time FROM doctor ";
+            "SELECT id, doctor_name, username, password_hash, gender, title, dept_id, specialty, email, reg_fee, create_time FROM doctor ";
 
     @Override
     public Doctor findById(Integer id) {
@@ -48,6 +48,24 @@ public class DoctorDaoImpl implements DoctorDao {
             }
         } catch (Exception e) {
             throw new RuntimeException("按科室查询医生失败", e);
+        }
+        return list;
+    }
+
+    @Override
+    public List<Doctor> findByDepartmentIdWithEmail(Integer deptId) {
+        String sql = BASE_SELECT + "WHERE dept_id = ? AND email IS NOT NULL AND TRIM(email) <> ''";
+        List<Doctor> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, deptId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(buildDoctor(rs));
+                }
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("查询科室医生邮箱失败", e);
         }
         return list;
     }
@@ -94,10 +112,19 @@ public class DoctorDaoImpl implements DoctorDao {
         doctor.setTitle(rs.getString("title"));
         doctor.setDeptId(rs.getInt("dept_id"));
         doctor.setSpecialty(rs.getString("specialty"));
+        doctor.setEmail(readOptionalString(rs, "email"));
         doctor.setRegFee(rs.getBigDecimal("reg_fee"));
         if (rs.getTimestamp("create_time") != null) {
             doctor.setCreateTime(rs.getTimestamp("create_time").toLocalDateTime());
         }
         return doctor;
+    }
+
+    private static String readOptionalString(ResultSet rs, String column) {
+        try {
+            return rs.getString(column);
+        } catch (SQLException ignored) {
+            return null;
+        }
     }
 }

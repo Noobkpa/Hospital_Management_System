@@ -19,6 +19,7 @@ public class Doctor {
     private String title;
     private Integer deptId;
     private String specialty;
+    private String email;
     private BigDecimal regFee;
     private LocalDateTime createTime;
 
@@ -26,7 +27,7 @@ public class Doctor {
     }
 
     public Doctor(Integer id, String doctorName, String username, String passwordHash, String gender, String title,
-                  Integer deptId, String specialty, BigDecimal regFee, LocalDateTime createTime) {
+                  Integer deptId, String specialty, String email, BigDecimal regFee, LocalDateTime createTime) {
         this.id = id;
         this.doctorName = doctorName;
         this.username = username;
@@ -35,6 +36,7 @@ public class Doctor {
         this.title = title;
         this.deptId = deptId;
         this.specialty = specialty;
+        this.email = email;
         this.regFee = regFee;
         this.createTime = createTime;
     }
@@ -111,6 +113,14 @@ public class Doctor {
         this.specialty = specialty;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
     public BigDecimal getRegFee() {
         return regFee;
     }
@@ -137,6 +147,7 @@ public class Doctor {
                 ", title='" + title + '\'' +
                 ", deptId=" + deptId +
                 ", specialty='" + specialty + '\'' +
+                ", email='" + email + '\'' +
                 ", regFee=" + regFee +
                 ", createTime=" + createTime +
                 '}';

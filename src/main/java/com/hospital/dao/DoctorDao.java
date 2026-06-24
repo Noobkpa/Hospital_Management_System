@@ -9,6 +9,8 @@ public interface DoctorDao {
 
     List<Doctor> findByDepartmentId(Integer deptId);
 
+    List<Doctor> findByDepartmentIdWithEmail(Integer deptId);
+
     /**
      * 按登录名查询（不含口令校验）。
      */
